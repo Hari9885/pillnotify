@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- skill:chrome -->
+<style>
+/* Credit line — bottom-right */
+.design-ui-credit {
+  position: fixed;
+  bottom: 12px;
+  right: 12px;
+  font: 11px/1 system-ui, sans-serif;
+  color: rgba(128,128,128,0.5);
+  pointer-events: none;
+  z-index: 2147483647;
+  transition: opacity 0.4s ease;
+  user-select: none;
+  letter-spacing: 0.02em;
+}
+
+/* Hide chrome on touch devices */
+@media (hover: none) {
+  .design-ui-credit { display: none; }
+}
+
+/* Print fixes */
+@media print {
+  * {
+    transition: none !important;
+    animation: none !important;
+    box-shadow: none !important;
+  }
+  body {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .design-ui-credit { display: none !important; }
+}
+
+</style>
+<script>
+(function () {
+    // Design-ui pages are single compositions, so the whole body is editable.
+    function markEditable() {
+        document.body.classList.add('artifact-editable');
+    }
+
+    // Credit badge with idle-fade. Hover devices only.
+    function initChromeUI() {
+        if (!matchMedia('(hover: hover)').matches) return;
+
+        var credit = document.createElement('div');
+        credit.className = 'design-ui-credit';
+        credit.setAttribute('aria-hidden', 'true');
+        credit.innerHTML = '\u{1F49C} by ClickUp Brain';
+        document.body.appendChild(credit);
+
+        var timer = null;
+        var fade = function (out) { credit.style.opacity = out ? '0' : ''; };
+        fade(true);
+        var show = function () {
+            fade(false);
+            clearTimeout(timer);
+            timer = setTimeout(function () { fade(true); }, 3000);
+        };
+        document.addEventListener('mousemove', show);
+        show();
+    }
+
+    function init() {
+        markEditable();
+        initChromeUI();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+})();
+
+</script>
+<!-- /skill:chrome -->
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PillNotify React</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.383.0/dist/umd/lucide.min.js"></script>
+<style>
+:root {
+  --bg: oklch(97.2% 0.01 50);
+  --surface: oklch(99% 0.008 60);
+  --surface-2: oklch(96% 0.012 56);
+  --surface-3: oklch(92% 0.016 52);
+  --ink: oklch(24% 0.018 32);
+  --ink-soft: oklch(44% 0.02 36);
+  --ink-faint: oklch(61% 0.014 38);
+  --line: oklch(88% 0.014 50);
+  --brand: oklch(56% 0.12 26);
+  --brand-tint: oklch(94% 0.026 28);
+  --brand-2: oklch(57% 0.11 220);
+  --brand-2-tint: oklch(94% 0.025 220);
+  --care: oklch(55% 0.10 248);
+  --care-tint: oklch(94% 0.025 248);
+  --ai: oklch(58% 0.12 306);
+  --ai-tint: oklch(95% 0.03 306);
+  --viz: oklch(59% 0.11 170);
+  --viz-tint: oklch(94% 0.026 172);
+  --ok: oklch(60% 0.10 150);
+  --ok-tint: oklch(94% 0.03 150);
+  --warn: oklch(62% 0.14 42);
+  --warn-tint: oklch(95% 0.035 42);
+  --danger: oklch(56% 0.18 26);
+  --danger-tint: oklch(95% 0.04 26);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --shadow-sm: 0 10px 24px -18px oklch(22% 0.04 30 / .28);
+  --shadow-md: 0 22px 42px -28px oklch(22% 0.05 30 / .34);
+}
+.phone.dark {
+  --bg: oklch(15% 0.012 34); --surface: oklch(18% 0.014 34); --surface-2: oklch(22% 0.016 36); --surface-3: oklch(26% 0.018 38);
+  --ink: oklch(94% 0.008 70); --ink-soft: oklch(77% 0.012 58); --ink-faint: oklch(62% 0.012 55); --line: oklch(30% 0.014 40);
+  --brand: oklch(66% 0.11 28); --brand-tint: oklch(30% 0.04 28); --brand-2: oklch(69% 0.09 220); --brand-2-tint: oklch(30% 0.04 220);
+  --care: oklch(67% 0.09 248); --care-tint: oklch(30% 0.04 248); --ai: oklch(70% 0.1 306); --ai-tint: oklch(30% 0.04 306);
+  --viz: oklch(68% 0.10 170); --viz-tint: oklch(30% 0.04 172); --ok: oklch(68% 0.09 150); --ok-tint: oklch(30% 0.04 150);
+  --warn: oklch(70% 0.12 42); --warn-tint: oklch(30% 0.05 42); --danger: oklch(66% 0.16 26); --danger-tint: oklch(32% 0.06 26);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: "Inter", system-ui, sans-serif; min-height: 100vh; display: grid; place-items: center; padding: 32px 16px;
+  background: radial-gradient(110% 80% at 100% -10%, oklch(94% 0.03 40) 0%, transparent 55%), radial-gradient(100% 70% at -10% 110%, oklch(94% 0.025 200) 0%, transparent 50%), var(--bg);
+  color: var(--ink);
+}
+h1,h2,h3 { font-family: "Fraunces", Georgia, serif; line-height: 1.08; }
+button, input { font: inherit; }
+.phone { width: 390px; max-width: 100%; height: 844px; border-radius: 46px; background: var(--surface); position: relative; overflow: hidden; display: flex; flex-direction: column;
+  box-shadow: 0 2px 0 oklch(100% 0 0 / .45) inset, 0 34px 70px -34px oklch(20% 0.04 30 / .48), 0 0 0 12px oklch(22% 0.015 36), 0 0 0 13px oklch(32% 0.02 36); }
+.notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 154px; height: 30px; background: oklch(20% 0.015 36); border-radius: 0 0 18px 18px; z-index: 80; }
+.statusbar { display: flex; justify-content: space-between; align-items: center; padding: 14px 28px 8px; font-size: .82rem; font-weight: 700; }
+.statusbar .dots { display: flex; gap: 5px; }
+.scroll { flex: 1; overflow: auto; padding: 12px 20px 118px; }
+.scroll::-webkit-scrollbar { width: 0; }
+.screen-anim { animation: fade .32s var(--ease); }
+@keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.topbar { display: flex; align-items: center; gap: 12px; margin: 12px 0 6px; }
+.back-btn { width: 40px; height: 40px; border: none; border-radius: 12px; background: var(--surface-2); color: var(--ink); cursor: pointer; display: grid; place-items: center; }
+.eyebrow { font-size: .74rem; text-transform: uppercase; letter-spacing: .1em; font-weight: 800; color: var(--brand); }
+.eyebrow.ai { color: var(--ai); } .eyebrow.care { color: var(--care); } .eyebrow.viz { color: var(--viz); } .eyebrow.danger { color: var(--danger); }
+h2.title { font-size: 2rem; margin-top: 4px; }
+.lead { color: var(--ink-soft); font-size: 1rem; line-height: 1.55; }
+.section-title { display: flex; align-items: center; gap: 10px; margin: 24px 0 12px; }
+.section-title h3 { font-family: "Inter"; font-weight: 800; font-size: 1rem; color: var(--ink-soft); }
+.section-title .line { flex: 1; height: 1px; background: var(--line); }
+.btn { border: none; border-radius: 18px; min-height: 56px; width: 100%; padding: 0 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 800; font-size: 1rem; transition: transform .12s var(--ease); background: var(--brand); color: oklch(98% 0.008 60); }
+.btn:active { transform: scale(.98); }
+.btn.secondary { background: var(--surface-2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.btn.ai { background: var(--ai); color: oklch(98% 0.01 300); }
+.btn.care { background: var(--care); color: oklch(98% 0.01 248); }
+.btn.danger { background: var(--danger); color: oklch(98% 0.01 26); }
+.btn.ghost { background: transparent; color: var(--ink-soft); min-height: 46px; }
+.field { margin-bottom: 20px; }
+.field label { display: block; margin-bottom: 8px; font-size: .94rem; font-weight: 800; }
+.field input { width: 100%; min-height: 56px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); padding: 0 16px; font-size: 1rem; font-weight: 600; }
+.field input:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 4px color-mix(in oklch, var(--brand) 16%, transparent); }
+.hero { padding: 22px; border-radius: 24px; position: relative; overflow: hidden; margin-bottom: 16px; color: oklch(98% 0.008 60); }
+.hero .pill { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 7px 12px; font-size: .76rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; background: oklch(100% 0 0 / .16); }
+.hero h3 { font-size: 1.52rem; margin: 14px 0 6px; }
+.hero p { max-width: 28ch; line-height: 1.5; font-size: .96rem; font-weight: 600; opacity: .92; }
+.hero.today { background: linear-gradient(145deg, var(--brand), oklch(49% 0.11 42)); }
+.hero.ai { background: linear-gradient(145deg, var(--ai), oklch(48% 0.12 326)); }
+.hero.safety { background: linear-gradient(145deg, var(--care), oklch(48% 0.11 258)); }
+.hero.viz { background: linear-gradient(145deg, var(--viz), oklch(61% 0.11 204)); }
+.stack { display: grid; gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 15px; display: flex; gap: 14px; align-items: center; }
+.card.tap { cursor: pointer; }
+.card.done { background: var(--ok-tint); border-color: transparent; }
+.card .icon { width: 52px; height: 52px; border-radius: 16px; flex-shrink: 0; display: grid; place-items: center; background: var(--brand-tint); color: var(--brand); }
+.card .icon.ai { background: var(--ai-tint); color: var(--ai); } .card .icon.care { background: var(--care-tint); color: var(--care); }
+.card .icon.viz { background: var(--viz-tint); color: var(--viz); } .card .icon.danger { background: var(--danger-tint); color: var(--danger); }
+.card .meta { flex: 1; min-width: 0; }
+.card .t { font-weight: 800; font-size: 1rem; line-height: 1.25; }
+.card .s { margin-top: 3px; font-size: .88rem; line-height: 1.4; color: var(--ink-soft); font-weight: 600; }
+.pill-tag { border-radius: 999px; padding: 5px 10px; font-size: .76rem; font-weight: 800; white-space: nowrap; }
+.pill-tag.ok { background: var(--ok-tint); color: var(--ok); }
+.pill-tag.warn { background: var(--warn-tint); color: var(--warn); }
+.pill-tag.neutral { background: var(--surface-2); color: var(--ink-faint); }
+.take-btn { width: 48px; height: 48px; border-radius: 50%; border: none; background: var(--surface-2); color: var(--ok); display: grid; place-items: center; cursor: pointer; box-shadow: inset 0 0 0 2px color-mix(in oklch, var(--ok) 26%, transparent); flex-shrink: 0; }
+.take-btn.checked { background: var(--ok); color: oklch(98% 0.008 150); box-shadow: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.chip { flex: 1 1 calc(50% - 5px); min-height: 62px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--surface); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-weight: 800; color: var(--ink); }
+.chip .s { font-size: .78rem; color: var(--ink-faint); font-weight: 700; }
+.chip.sel { border-color: var(--brand); background: var(--brand-tint); color: var(--brand); }
+.banner { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 18px; background: var(--surface-2); margin: 12px 0; }
+.banner p { font-size: .92rem; line-height: 1.45; font-weight: 600; }
+.banner.ai { background: var(--ai-tint); } .banner.ok { background: var(--ok-tint); } .banner.warn { background: var(--warn-tint); } .banner.viz { background: var(--viz-tint); }
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 16px; }
+.stat .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.stat .ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--surface-2); }
+.stat .val { font-family: "Fraunces"; font-size: 1.7rem; font-weight: 700; line-height: 1; }
+.stat .val small { font-size: .84rem; color: var(--ink-faint); font-family: "Inter"; margin-left: 3px; }
+.stat .lbl { margin-top: 6px; color: var(--ink-soft); font-weight: 700; font-size: .82rem; }
+.stat .trend { border-radius: 999px; padding: 4px 8px; font-size: .72rem; font-weight: 800; }
+.trend.up { background: var(--warn-tint); color: var(--warn); } .trend.down { background: var(--ok-tint); color: var(--ok); } .trend.flat { background: var(--surface-2); color: var(--ink-faint); }
+.toggle { width: 52px; height: 30px; border-radius: 999px; background: var(--surface-3); position: relative; flex-shrink: 0; cursor: pointer; transition: background .24s var(--ease); }
+.toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--surface); box-shadow: var(--shadow-sm); transition: transform .24s var(--ease); }
+.toggle.on { background: var(--ok); }
+.toggle.on::after { transform: translateX(22px); }
+.fall-stage { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 30px 24px; background: var(--danger); color: oklch(98% 0.01 26); border-radius: 0; margin: -12px -20px -118px; }
+.fall-stage .alert { width: 92px; height: 92px; border-radius: 50%; background: oklch(100% 0 0 / .14); display: grid; place-items: center; position: relative; margin-bottom: 20px; }
+.fall-stage .alert::after { content: ""; position: absolute; inset: -12px; border-radius: 50%; border: 3px solid oklch(100% 0 0 / .25); animation: ripple 2s var(--ease-expo) infinite; }
+@keyframes ripple { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
+.fall-stage h2 { color: oklch(98% 0.01 26); font-size: 2rem; }
+.fall-stage p { max-width: 26ch; margin: 10px 0 24px; line-height: 1.5; font-weight: 700; }
+.countdown { width: 168px; height: 168px; position: relative; margin-bottom: 26px; }
+.countdown svg { transform: rotate(-90deg); }
+.countdown .num { position: absolute; inset: 0; display: grid; place-items: center; font-family: "Fraunces"; font-size: 4rem; font-weight: 700; }
+.body-stage { height: 420px; border-radius: 28px; border: 1px solid var(--line); overflow: hidden; position: relative; margin-bottom: 16px; display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 18%, oklch(98% 0.014 172 / .8), transparent 24%), radial-gradient(circle at 50% 76%, oklch(98% 0.01 172 / .44), transparent 38%), linear-gradient(180deg, var(--surface-2), var(--surface)); }
+.figure { position: relative; width: 220px; height: 360px; transform-style: preserve-3d; transition: transform .34s var(--ease); }
+.segment { position: absolute; background: linear-gradient(180deg, color-mix(in oklch, var(--surface) 78%, var(--viz-tint)), color-mix(in oklch, var(--surface-2) 82%, var(--brand-tint))); border: 1.4px solid var(--line); }
+.seg-head { top: 0; left: 78px; width: 64px; height: 74px; border-radius: 50% 50% 44% 44%; }
+.seg-torso { top: 82px; left: 56px; width: 108px; height: 132px; border-radius: 48px 48px 38px 38px; }
+.seg-pelvis { top: 200px; left: 66px; width: 88px; height: 58px; border-radius: 28px; }
+.seg-arm-l { top: 92px; left: 26px; width: 28px; height: 126px; border-radius: 18px; }
+.seg-arm-r { top: 92px; right: 26px; width: 28px; height: 126px; border-radius: 18px; }
+.seg-leg-l { top: 244px; left: 72px; width: 34px; height: 118px; border-radius: 20px; }
+.seg-leg-r { top: 244px; right: 72px; width: 34px; height: 118px; border-radius: 20px; }
+.organ { position: absolute; cursor: pointer; transition: transform .18s var(--ease), opacity .18s var(--ease), filter .18s var(--ease); }
+.organ.dim { opacity: .3; filter: saturate(.4); }
+.organ.sel { filter: drop-shadow(0 0 16px color-mix(in oklch, var(--viz) 62%, transparent)); }
+.o-brain { top: 18px; left: 88px; width: 42px; height: 32px; color: var(--viz); }
+.o-lungs { top: 100px; left: 77px; width: 66px; height: 58px; color: color-mix(in oklch, var(--viz) 60%, var(--brand-2)); }
+.o-heart { top: 118px; left: 106px; width: 26px; height: 30px; color: var(--danger); }
+.o-kidneys { top: 160px; left: 78px; width: 64px; height: 34px; color: color-mix(in oklch, var(--viz) 46%, var(--ai)); }
+.o-pancreas { top: 150px; left: 88px; width: 52px; height: 14px; color: color-mix(in oklch, var(--warn) 35%, var(--viz)); }
+.view-switch { display: flex; gap: 8px; margin-bottom: 12px; }
+.view-switch button { flex: 1; min-height: 46px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); cursor: pointer; font-weight: 800; color: var(--ink); }
+.view-switch button.sel { border-color: var(--viz); background: var(--viz-tint); color: var(--viz); }
+.info-card { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 18px; }
+.info-card .h { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-family: "Fraunces"; font-size: 1.3rem; font-weight: 700; }
+.info-card p { color: var(--ink-soft); line-height: 1.55; font-size: .94rem; font-weight: 600; }
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.chip-row button { border: 1.5px solid var(--viz); background: var(--viz-tint); color: var(--viz); border-radius: 999px; padding: 8px 12px; cursor: pointer; font-weight: 800; font-size: .84rem; }
+.profile-head { display: flex; gap: 16px; align-items: center; margin: 10px 0 8px; }
+.profile-head .avatar { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; color: white; font-family: "Fraunces"; font-size: 1.8rem; font-weight: 700; flex-shrink: 0; background: linear-gradient(145deg, var(--brand), oklch(49% 0.11 42)); }
+.profile-head .name { font-size: 1.4rem; }
+.profile-head .meta { margin-top: 3px; font-size: .9rem; color: var(--ink-soft); font-weight: 600; }
+.nav { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; padding: 10px 6px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: color-mix(in oklch, var(--surface) 92%, transparent); backdrop-filter: blur(16px); z-index: 40; }
+.nav button { border: none; background: none; cursor: pointer; color: var(--ink-faint); padding: 6px 0; border-radius: 14px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: .64rem; font-weight: 800; }
+.nav button.on { color: var(--brand); }
+.toast { position: absolute; left: 50%; bottom: 100px; transform: translate(-50%, 20px); opacity: 0; visibility: hidden; background: var(--ink); color: var(--surface); border-radius: 999px; padding: 14px 20px; display: flex; gap: 8px; align-items: center; font-weight: 800; z-index: 95; transition: all .28s var(--ease); box-shadow: var(--shadow-md); }
+.toast.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+.spark { width: 100%; height: 34px; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+// ---- Icon helper (wraps Lucide) ----
+function Icon({ name, size = 22, color, style }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (ref.current && window.lucide) {
+      ref.current.innerHTML = '';
+      const el = document.createElement('i');
+      el.setAttribute('data-lucide', name);
+      ref.current.appendChild(el);
+      window.lucide.createIcons({ attrs: { width: size, height: size } });
+      const svg = ref.current.querySelector('svg');
+      if (svg && color) svg.style.color = color;
+    }
+  }, [name, size, color]);
+  return <span ref={ref} style={{ display: 'inline-flex', width: size, height: size, ...style }} />;
+}
+
+// ---- Static data ----
+const CATALOG = [
+  { id: 1, name: 'Metformin 500mg', brand: 'Glycomet', cat: 'Diabetes', price: 48, mrp: 60, rx: true, icon: 'pill', desc: 'Controls blood sugar in type 2 diabetes. 15 tablets per strip.' },
+  { id: 2, name: 'Amlodipine 5mg', brand: 'Amlopres', cat: 'Heart', price: 65, mrp: 80, rx: true, icon: 'heart-pulse', desc: 'Lowers blood pressure. 10 tablets per strip.' },
+  { id: 3, name: 'Atorvastatin 10mg', brand: 'Atorva', cat: 'Heart', price: 92, mrp: 110, rx: true, icon: 'pill', desc: 'Manages cholesterol. 10 tablets per strip.' },
+  { id: 4, name: 'Vitamin D3 60K', brand: 'Uprise', cat: 'Vitamins', price: 35, mrp: 42, rx: false, icon: 'sun', desc: 'Weekly vitamin D supplement. 4 capsules.' },
+  { id: 5, name: 'Paracetamol 650mg', brand: 'Dolo', cat: 'Pain Relief', price: 30, mrp: 35, rx: false, icon: 'thermometer', desc: 'For fever and mild pain. 15 tablets per strip.' }
+];
+const INTERACTIONS = [
+  { a: 'amlodipine', b: 'atorvastatin', level: 'moderate', note: 'Amlodipine can raise atorvastatin levels. Doctors often keep the atorvastatin dose modest. Worth mentioning to your physician.' },
+  { a: 'atorvastatin', b: 'metformin', level: 'minor', note: 'Generally safe together. Very rarely may affect blood sugar; routine monitoring is enough.' }
+];
+const DRUG_INFO = {
+  metformin: { uses: 'Lowers blood sugar in type 2 diabetes by reducing glucose production in the liver.', timing: 'Usually taken with meals.', common: 'Mild nausea early on, which often settles.' },
+  amlodipine: { uses: 'Relaxes blood vessels to lower blood pressure.', timing: 'Once daily, same time each day.', common: 'Ankle swelling or flushing in some people.' },
+  atorvastatin: { uses: 'Lowers bad LDL cholesterol to reduce long-term heart risk.', timing: 'Often taken in the evening.', common: 'Occasional muscle aches; tell your doctor if they persist.' }
+};
+const ORGANS = {
+  brain: { title: 'Brain', summary: 'Coordinates memory, movement, mood, and decisions.', link: 'Not highlighted by the sample report, included as anatomy context.', impact: ['Reference only', 'No flagged marker'] },
+  heart: { title: 'Heart', summary: 'Pumps blood; closely tied to cholesterol and pressure.', link: 'LDL is in range in this sample, a good sign for heart risk.', impact: ['In range', 'Cardio context'] },
+  lungs: { title: 'Lungs', summary: 'Move oxygen into the blood and remove carbon dioxide.', link: 'No lung-related marker is flagged in this sample.', impact: ['Reference only', 'No flagged marker'] },
+  kidneys: { title: 'Kidneys', summary: 'Filter waste, balance fluids and vitamin D pathways.', link: 'Low vitamin D creates a weaker educational link here.', impact: ['Secondary signal', '1 related marker'] },
+  pancreas: { title: 'Pancreas', summary: 'Regulates blood sugar through insulin.', link: 'Fasting glucose and HbA1c are both elevated, the strongest tie in the sample.', impact: ['Highest priority', '2 markers linked'] }
+};
+const VITALS = [
+  { k: 'bp', icon: 'activity', color: 'oklch(54% 0.14 20)', val: '128', unit: '/82', lbl: 'Blood pressure', trend: 'down', trendTxt: 'good', spark: [128,132,126,130,124,128] },
+  { k: 'sugar', icon: 'droplet', color: 'oklch(60% 0.13 55)', val: '142', unit: 'mg/dL', lbl: 'Blood sugar', trend: 'up', trendTxt: 'watch', spark: [110,118,125,130,138,142] },
+  { k: 'heart', icon: 'heart', color: 'oklch(55% 0.15 12)', val: '74', unit: 'bpm', lbl: 'Heart rate', trend: 'flat', trendTxt: 'steady', spark: [72,75,73,76,71,74] },
+  { k: 'spo2', icon: 'wind', color: 'oklch(56% 0.12 220)', val: '97', unit: '%', lbl: 'SpO2', trend: 'flat', trendTxt: 'normal', spark: [98,97,98,96,97,97] },
+  { k: 'temp', icon: 'thermometer', color: 'oklch(60% 0.12 40)', val: '36.7', unit: '°C', lbl: 'Temperature', trend: 'flat', trendTxt: 'normal', spark: [36.6,36.8,36.7,36.9,36.6,36.7] },
+  { k: 'weight', icon: 'scale', color: 'oklch(54% 0.10 280)', val: '68.4', unit: 'kg', lbl: 'Weight', trend: 'down', trendTxt: '-1.2kg', spark: [70,69.6,69.2,69,68.7,68.4] }
+];
+const fmtClock = (raw) => { const [h,m] = raw.split(':').map(Number); const ap = h >= 12 ? 'PM' : 'AM'; const hh = h % 12 || 12; return `${hh}:${String(m).padStart(2,'0')} ${ap}`; };
+
+// ---- Small components ----
+function Sparkline({ pts, color }) {
+  const w = 120, h = 34, p = 3;
+  const min = Math.min(...pts), max = Math.max(...pts), range = (max - min) || 1;
+  const step = (w - p * 2) / (pts.length - 1);
+  const coords = pts.map((v, i) => [p + i * step, h - p - ((v - min) / range) * (h - p * 2)]);
+  const line = coords.map((c, i) => (i ? 'L' : 'M') + c[0].toFixed(1) + ' ' + c[1].toFixed(1)).join(' ');
+  const area = line + ` L${coords.at(-1)[0].toFixed(1)} ${h} L${coords[0][0].toFixed(1)} ${h} Z`;
+  return (
+    <svg className="spark" viewBox={`0 0 ${w} ${h}`}>
+      <path d={area} fill={color} opacity="0.1" />
+      <path d={line} fill="none" stroke={color} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx={coords.at(-1)[0].toFixed(1)} cy={coords.at(-1)[1].toFixed(1)} r="3" fill={color} />
+    </svg>
+  );
+}
+function Toast({ msg }) { return <div className={"toast" + (msg ? " show" : "")}><Icon name="check-circle-2" size={18} color="var(--ok)" /><span>{msg}</span></div>; }
+function TopBar({ title, onBack, eyebrow, cls }) {
+  return (<div><div className="topbar"><button className="back-btn" onClick={onBack}><Icon name="arrow-left" size={20} /></button><span className={"eyebrow " + (cls || '')}>{eyebrow}</span></div><h2 className="title">{title}</h2></div>);
+}
+
+// ---- Screens ----
+function RolePick({ onPick }) {
+  return (
+    <div className="screen-anim" style={{ paddingTop: 34 }}>
+      <div className="hero today"><span className="pill"><Icon name="sparkles" size={14} /> smart medication companion</span><h3>PillNotify</h3><p>Adherence, caregivers, health AI, safety escalation, and a body map, in one app.</p></div>
+      <div className="stack">
+        <button className="card tap" onClick={() => onPick('patient')}><div className="icon"><Icon name="user" size={24} /></div><div className="meta"><div className="t">I take medicines</div><div className="s">Reminders, safety, AI, tracking, profile</div></div><Icon name="chevron-right" size={18} color="var(--ink-faint)" /></button>
+        <button className="card tap" onClick={() => onPick('caregiver')}><div className="icon care"><Icon name="heart-handshake" size={24} /></div><div className="meta"><div className="t">I care for someone</div><div className="s">Monitor a loved one, missed-dose alerts</div></div><Icon name="chevron-right" size={18} color="var(--ink-faint)" /></button>
+      </div>
+    </div>
+  );
+}
+
+function Home({ meds, user, onAdd, onTake, onEdit, reportAnalyzed }) {
+  const done = meds.filter(m => m.taken).length, total = meds.length;
+  const pct = total ? Math.round(done / total * 100) : 0;
+  const circ = 238.7, offset = circ * (1 - (total ? done / total : 0));
+  if (!total) return (
+    <div className="screen-anim">
+      <div style={{ margin: '12px 0 16px' }}><div className="eyebrow">{new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}</div><h2 className="title">Welcome, {user.split(' ')[0]}</h2></div>
+      <div className="hero today"><span className="pill"><Icon name="pill" size={14} /> first step</span><h3>No medicines yet</h3><p>Add your first medicine, then reminders, alerts, safety and AI all have real data to work from.</p></div>
+      <button className="btn" onClick={onAdd}><Icon name="plus" size={20} /> Add your first medicine</button>
+    </div>
+  );
+  const groups = {};
+  meds.forEach(m => (groups[m.time] ||= []).push(m));
+  const order = { Morning: 0, Afternoon: 1, Evening: 2, Bedtime: 3 };
+  return (
+    <div className="screen-anim">
+      <div style={{ margin: '12px 0 16px' }}><div className="eyebrow">{new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}</div><h2 className="title">Good day, {user.split(' ')[0]}</h2></div>
+      <div className="hero today">
+        <span className="pill"><Icon name="calendar-check" size={14} /> adherence today</span>
+        <h3>{done} of {total} doses done</h3><p>{pct}% complete. This list powers caregivers, refills, AI, and safety.</p>
+        <div style={{ position: 'absolute', right: 18, bottom: 18, width: 82, height: 82 }}>
+          <svg width="82" height="82"><circle cx="41" cy="41" r="37" fill="none" stroke="oklch(98% 0.008 60 / .24)" strokeWidth="8" /><circle cx="41" cy="41" r="37" fill="none" stroke="oklch(98% 0.008 150)" strokeWidth="8" strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={offset} transform="rotate(-90 41 41)" /></svg>
+          <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', fontWeight: 800 }}>{pct}%</div>
+        </div>
+      </div>
+      {reportAnalyzed && <div className="banner viz"><Icon name="person-standing" size={20} color="var(--viz)" /><p>Your report's strongest match is <b>pancreas</b>. The body map makes that obvious.</p></div>}
+      <div className="banner ok"><Icon name="shield-check" size={20} color="var(--ok)" /><p>Safety monitoring is active. A fall can auto-contact caregivers with GPS.</p></div>
+      {Object.keys(groups).sort((a, b) => order[a] - order[b]).map(time => (
+        <div key={time}>
+          <div className="section-title"><h3>{time}</h3><div className="line" /></div>
+          <div className="stack">
+            {groups[time].map(m => (
+              <div key={m.id} className={"card tap" + (m.taken ? " done" : "")} onClick={() => onEdit(m.id)}>
+                <div className="icon"><Icon name="pill" size={24} /></div>
+                <div className="meta"><div className="t">{m.name}</div><div className="s">{m.dose} · {m.clock}{m.stock != null ? ` · ${m.stock} left` : ''}</div></div>
+                <button className={"take-btn" + (m.taken ? " checked" : "")} disabled={m.taken} onClick={(e) => { e.stopPropagation(); onTake(m.id); }}><Icon name="check" size={22} /></button>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function AddMed({ editing, onSave, onBack }) {
+  const [name, setName] = useState(editing?.name || '');
+  const [dose, setDose] = useState(editing?.dose || '');
+  const [stock, setStock] = useState(editing?.stock ?? '');
+  const [chip, setChip] = useState(editing ? { time: editing.time, clock: editing.rawClock } : null);
+  const times = [{ t: 'Morning', c: '8:00', l: '8:00 AM' }, { t: 'Afternoon', c: '13:30', l: '1:30 PM' }, { t: 'Evening', c: '21:00', l: '9:00 PM' }, { t: 'Bedtime', c: '22:30', l: '10:30 PM' }];
+  return (
+    <div className="screen-anim">
+      <TopBar title={editing ? `Edit ${editing.name}` : 'Add a medicine'} onBack={onBack} eyebrow="Medicine" />
+      <p className="lead" style={{ margin: '6px 0 24px' }}>This powers reminders, refills, interaction checks, and caregiver alerts.</p>
+      <div className="field"><label>Medicine name</label><input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Metformin" /></div>
+      <div className="field"><label>Dosage</label><input value={dose} onChange={e => setDose(e.target.value)} placeholder="e.g. 500 mg · 1 tablet" /></div>
+      <div className="field"><label>When do you take it?</label>
+        <div className="chips">{times.map(t => (<button key={t.t} className={"chip" + (chip?.time === t.t ? " sel" : "")} onClick={() => setChip({ time: t.t, clock: t.c })}><span>{t.t}</span><span className="s">{t.l}</span></button>))}</div>
+      </div>
+      <div className="field"><label>How many do you have?</label><input type="number" value={stock} onChange={e => setStock(e.target.value)} placeholder="e.g. 30" /></div>
+      <button className="btn" onClick={() => onSave({ name, dose, stock, chip })}><Icon name="check" size={20} /> Save medicine</button>
+    </div>
+  );
+}
+
+function AiHub({ nav, medCount }) {
+  const items = [
+    { s: 'ai-report', icon: 'file-scan', t: 'Analyze a report', d: 'Upload a PDF or image, get a plain-language summary' },
+    { s: 'ai-interactions', icon: 'git-compare', t: 'Check drug interactions', d: medCount ? `Across your ${medCount} tracked medicines` : 'Add medicines to run a check' },
+    { s: 'ai-assistant', icon: 'message-circle-question', t: 'Medicine assistant', d: 'What it does, when to take it, common effects' },
+    { s: 'body-viz', icon: 'person-standing', t: 'Clinical body map', d: 'See which organ ties strongest to the report' }
+  ];
+  return (
+    <div className="screen-anim">
+      <div style={{ margin: '12px 0 12px' }}><span className="eyebrow ai">Health AI</span><h2 className="title">Understand your health</h2></div>
+      <div className="hero ai"><span className="pill"><Icon name="sparkles" size={14} /> educational only</span><h3>Health AI</h3><p>Reports, interaction checks, medicine explainers, and a report-ranked body map.</p></div>
+      <div className="stack">{items.map(it => (<button key={it.s} className="card tap" onClick={() => nav(it.s)}><div className="icon ai"><Icon name={it.icon} size={24} /></div><div className="meta"><div className="t">{it.t}</div><div className="s">{it.d}</div></div><Icon name="chevron-right" size={18} color="var(--ink-faint)" /></button>))}</div>
+      <div className="banner warn"><Icon name="shield-alert" size={20} color="var(--warn)" /><p>PillNotify AI is educational only. It does not diagnose or replace your doctor.</p></div>
+    </div>
+  );
+}
+
+function AiReport({ analyzed, onAnalyze, onReset, nav, onBack }) {
+  const [thinking, setThinking] = useState(false);
+  const start = () => { setThinking(true); setTimeout(() => { setThinking(false); onAnalyze(); }, 1100); };
+  return (
+    <div className="screen-anim">
+      <TopBar title={analyzed ? 'Report summary' : 'Upload a report'} onBack={onBack} eyebrow="Report analysis" cls="ai" />
+      {!analyzed ? (
+        <div style={{ marginTop: 16 }}>
+          <p className="lead" style={{ marginBottom: 18 }}>We read the values and explain them simply. This is not a diagnosis.</p>
+          <div className="card tap" onClick={start} style={{ borderStyle: 'dashed', borderColor: 'var(--ai)', background: 'var(--ai-tint)', justifyContent: 'center', flexDirection: 'column', padding: 28, textAlign: 'center' }}>
+            <Icon name={thinking ? 'loader' : 'file-up'} size={40} color="var(--ai)" />
+            <div className="t" style={{ marginTop: 10 }}>{thinking ? 'Reading your report…' : 'Tap to upload a lab report'}</div>
+          </div>
+        </div>
+      ) : (
+        <div style={{ marginTop: 16 }}>
+          <div className="banner ai"><Icon name="sparkles" size={20} color="var(--ai)" /><p><b>Summary:</b> blood sugar markers elevated, vitamin D low, cholesterol and hemoglobin in range.</p></div>
+          <div className="card"><div className="icon ai"><Icon name="flask-conical" size={24} /></div><div className="meta"><div className="t">Extracted values</div><div className="s">Fasting Glucose 138 · HbA1c 7.2% · LDL 96 · Vitamin D 18</div></div></div>
+          <div className="banner viz" style={{ marginTop: 12 }}><Icon name="person-standing" size={20} color="var(--viz)" /><p>Strongest organ tie is <b>pancreas</b>, with kidneys secondary.</p></div>
+          <button className="btn ai" style={{ marginTop: 12 }} onClick={() => nav('body-viz')}><Icon name="person-standing" size={20} /> Open body map</button>
+          <button className="btn secondary" style={{ marginTop: 12 }} onClick={onReset}><Icon name="rotate-ccw" size={20} /> Analyze another</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function AiInteractions({ meds, onBack }) {
+  const found = [];
+  for (let i = 0; i < meds.length; i++) for (let j = i + 1; j < meds.length; j++) {
+    const n1 = meds[i].name.toLowerCase(), n2 = meds[j].name.toLowerCase();
+    INTERACTIONS.forEach(r => { if ((n1.includes(r.a) || n2.includes(r.a)) && (n1.includes(r.b) || n2.includes(r.b))) found.push({ pair: `${meds[i].name} + ${meds[j].name}`, note: r.note }); });
+  }
+  return (
+    <div className="screen-anim">
+      <TopBar title="Drug interactions" onBack={onBack} eyebrow="Interaction checker" cls="ai" />
+      {meds.length < 1 ? <div className="banner ai" style={{ marginTop: 16 }}><Icon name="git-compare" size={20} color="var(--ai)" /><p>Add medicines in Today, then come back to check them.</p></div> : (
+        <div style={{ marginTop: 16 }}>
+          <p className="lead" style={{ marginBottom: 14 }}>Checking your {meds.length} tracked medicines against a reference.</p>
+          <div className="stack">{meds.map(m => (<div key={m.id} className="card"><div className="icon ai"><Icon name="pill" size={24} /></div><div className="meta"><div className="t">{m.name}</div><div className="s">{m.dose}</div></div></div>))}</div>
+          <div className="section-title"><h3>Results</h3><div className="line" /></div>
+          {found.length ? found.map((f, i) => <div key={i} className="banner warn"><Icon name="alert-triangle" size={20} color="var(--warn)" /><p><b>{f.pair}</b>: {f.note}</p></div>) : <div className="banner ok"><Icon name="check-circle-2" size={20} color="var(--ok)" /><p>No known interactions flagged. Not a guarantee, just a good sign.</p></div>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function AiAssistant({ onBack }) {
+  const [thread, setThread] = useState([]);
+  const ask = (k) => { const info = DRUG_INFO[k]; const name = k[0].toUpperCase() + k.slice(1); setThread(t => [...t, { name, info }]); };
+  return (
+    <div className="screen-anim">
+      <TopBar title="Ask about a medicine" onBack={onBack} eyebrow="Medicine assistant" cls="ai" />
+      <p className="lead" style={{ margin: '6px 0 14px' }}>Tap a medicine to learn what it does, when to take it, and common effects.</p>
+      <div className="chips" style={{ marginBottom: 14 }}>{Object.keys(DRUG_INFO).map(k => (<button key={k} className="chip" onClick={() => ask(k)}>{k[0].toUpperCase() + k.slice(1)}</button>))}</div>
+      {thread.map((m, i) => (<div key={i} className="banner ai"><Icon name="message-circle-question" size={20} color="var(--ai)" /><p><b>{m.name}</b>: {m.info.uses}<br /><br /><b>When:</b> {m.info.timing}<br /><b>Common:</b> {m.info.common}</p></div>))}
+      <div className="banner warn"><Icon name="shield-alert" size={20} color="var(--warn)" /><p>General drug information only, not personal medical advice.</p></div>
+    </div>
+  );
+}
+
+function BodyViz({ analyzed, selectedOrgan, setOrgan, view, setView, angle, setAngle, nav, onBack }) {
+  const dragRef = useRef(null);
+  const drag = useRef({ on: false, x: 0, a: 0 });
+  const highlighted = ['pancreas', 'kidneys'];
+  const rot = view === 'left' ? -26 : view === 'right' ? 26 : angle;
+  useEffect(() => {
+    const fig = dragRef.current; if (!fig) return;
+    const down = e => { drag.current = { on: true, x: e.clientX, a: angle }; fig.setPointerCapture(e.pointerId); };
+    const move = e => { if (!drag.current.on || view !== 'front') return; setAngle(Math.max(-34, Math.min(34, drag.current.a + (e.clientX - drag.current.x) * 0.22))); };
+    const up = () => { drag.current.on = false; };
+    fig.addEventListener('pointerdown', down); fig.addEventListener('pointermove', move); fig.addEventListener('pointerup', up);
+    return () => { fig.removeEventListener('pointerdown', down); fig.removeEventListener('pointermove', move); fig.removeEventListener('pointerup', up); };
+  }, [angle, view, setAngle]);
+  if (!analyzed) return (
+    <div className="screen-anim">
+      <TopBar title="Clinical body map" onBack={onBack} eyebrow="Body map" cls="viz" />
+      <div className="hero viz" style={{ marginTop: 16 }}><span className="pill"><Icon name="person-standing" size={14} /> waiting for report</span><h3>No report analyzed</h3><p>Analyze a report first, then the map ranks organ relevance.</p></div>
+      <button className="btn ai" onClick={() => nav('ai-report')}><Icon name="file-scan" size={20} /> Analyze a report</button>
+    </div>
+  );
+  const organ = ORGANS[selectedOrgan] || ORGANS.pancreas;
+  const focus = selectedOrgan === 'pancreas' ? ['Highest signal', '2 markers point here'] : selectedOrgan === 'kidneys' ? ['Secondary signal', '1 marker loosely relates'] : ['Reference anatomy', 'No flagged marker'];
+  const organCls = (name) => "organ o-" + name + (highlighted.length && !highlighted.includes(name) ? " dim" : "") + (selectedOrgan === name ? " sel" : "");
+  return (
+    <div className="screen-anim">
+      <TopBar title="Clinical body map" onBack={onBack} eyebrow="Body map" cls="viz" />
+      <div className="hero viz" style={{ marginTop: 14 }}><span className="pill"><Icon name="sparkles" size={14} /> report-driven</span><h3>{organ.title}</h3><p>{focus[0]} · {focus[1]}</p></div>
+      <div className="view-switch">{['front', 'left', 'right'].map(v => (<button key={v} className={view === v ? 'sel' : ''} onClick={() => { setView(v); if (v !== 'front') setAngle(0); }}>{v[0].toUpperCase() + v.slice(1)}</button>))}</div>
+      <div className="body-stage">
+        <div className="figure" ref={dragRef} style={{ transform: `rotateX(3deg) rotateY(${rot}deg)`, cursor: 'grab' }}>
+          <div className="segment seg-head" /><div className="segment seg-torso" /><div className="segment seg-pelvis" /><div className="segment seg-arm-l" /><div className="segment seg-arm-r" /><div className="segment seg-leg-l" /><div className="segment seg-leg-r" />
+          <div className={organCls('brain')} onClick={() => setOrgan('brain')}><svg viewBox="0 0 42 32"><path d="M12 9c0-4 3-7 7-7 2 0 4 1 5 3 1-1 3-2 5-2 4 0 7 3 7 7 0 2-1 4-2 5 1 1 2 3 2 5 0 4-3 7-7 7-2 0-4-1-5-2-2 2-4 3-7 3-5 0-8-3-8-8 0-1 0-2 1-3-2-1-3-4-3-6 0-5 4-9 8-9 1 0 3 0 4 1" fill="currentColor" /></svg></div>
+          <div className={organCls('lungs')} onClick={() => setOrgan('lungs')}><svg viewBox="0 0 66 58"><path d="M30 4v20c0 4-2 7-5 9-8 5-11 11-12 21-7-1-11-8-11-19 0-16 10-29 22-31 2 0 4 0 6 0Z" fill="currentColor" /><path d="M36 4v20c0 4 2 7 5 9 8 5 11 11 12 21 7-1 11-8 11-19 0-16-10-29-22-31-2 0-4 0-6 0Z" fill="currentColor" /></svg></div>
+          <div className={organCls('heart')} onClick={() => setOrgan('heart')}><svg viewBox="0 0 26 30"><path d="M13 28C8 21 2 17 2 10a6 6 0 0 1 11-3 6 6 0 0 1 11 3c0 7-6 11-11 18Z" fill="currentColor" /></svg></div>
+          <div className={organCls('kidneys')} onClick={() => setOrgan('kidneys')}><svg viewBox="0 0 64 34"><path d="M18 2c-8 0-13 7-13 15 0 9 6 15 13 15 5 0 9-4 9-10V10c0-5-4-8-9-8Z" fill="currentColor" /><path d="M46 2c8 0 13 7 13 15 0 9-6 15-13 15-5 0-9-4-9-10V10c0-5 4-8 9-8Z" fill="currentColor" /></svg></div>
+          <div className={organCls('pancreas')} onClick={() => setOrgan('pancreas')}><svg viewBox="0 0 52 14"><path d="M2 8c4-5 9-7 18-7 8 0 15 2 20 4 6 2 10 3 12 7-4 2-7 2-12 2H14C6 14 2 13 2 8Z" fill="currentColor" /></svg></div>
+        </div>
+      </div>
+      <div className="info-card"><div className="h"><Icon name="info" size={20} color="var(--viz)" /> {organ.title}</div><p>{organ.summary}</p><div className="banner viz" style={{ margin: '12px 0 0' }}><Icon name="link" size={20} color="var(--viz)" /><p>{organ.link}</p></div><div className="chip-row">{['pancreas', 'kidneys', 'heart', 'brain'].map(o => <button key={o} onClick={() => setOrgan(o)}>{ORGANS[o].title}</button>)}</div></div>
+      <div className="banner warn"><Icon name="shield-alert" size={20} color="var(--warn)" /><p>Educational simplified mapping, not a diagnosis.</p></div>
+    </div>
+  );
+}
+
+function Safety({ nav }) {
+  const [toggles, setToggles] = useState({ fall: true, sos: true, gps: true });
+  const rows = [{ k: 'fall', icon: 'person-standing', t: 'Fall detection', d: 'Accelerometer + gyroscope monitoring' }, { k: 'sos', icon: 'siren', t: 'Auto SOS', d: 'Alert contacts if no response in 30 seconds' }, { k: 'gps', icon: 'map-pin', t: 'Share live location', d: 'GPS sent with every emergency alert' }];
+  return (
+    <div className="screen-anim">
+      <div style={{ marginTop: 12 }} className="eyebrow care">Safety</div><h2 className="title">Safety Center</h2>
+      <div className="hero safety" style={{ marginTop: 8 }}><span className="pill"><Icon name="shield-check" size={14} /> protection active</span><h3>You're covered</h3><p>Fall detection runs quietly with automatic caregiver escalation.</p></div>
+      {rows.map(r => (<div key={r.k} className="card"><div className="icon care"><Icon name={r.icon} size={24} /></div><div className="meta"><div className="t">{r.t}</div><div className="s">{r.d}</div></div><div className={"toggle" + (toggles[r.k] ? " on" : "")} onClick={() => setToggles(t => ({ ...t, [r.k]: !t[r.k] }))} /></div>))}
+      <div className="section-title"><h3>Emergency contacts</h3><div className="line" /></div>
+      {[{ n: 'Rohan (Son)', b: 'WhatsApp + SMS', c: 'var(--care)' }, { n: 'Dr. Mehta', b: 'WhatsApp', c: 'var(--brand)' }].map((c, i) => (<div key={i} className="card"><div className="icon" style={{ background: c.c, color: 'white', borderRadius: '50%' }}>{c.n[0]}</div><div className="meta"><div className="t">{c.n}</div><div className="s">{c.b}</div></div><button className="take-btn" style={{ boxShadow: 'none', background: 'var(--ok-tint)' }}><Icon name="phone" size={20} color="var(--ok)" /></button></div>))}
+      <button className="btn danger" style={{ marginTop: 8 }} onClick={() => nav('fall-alert')}><Icon name="alert-triangle" size={20} /> Simulate a fall</button>
+    </div>
+  );
+}
+
+function FallAlert({ onCancel, onSos }) {
+  const [sec, setSec] = useState(30);
+  useEffect(() => {
+    const t = setInterval(() => setSec(s => { if (s <= 1) { clearInterval(t); onSos(); return 0; } return s - 1; }), 1000);
+    return () => clearInterval(t);
+  }, [onSos]);
+  const circ = 515.2, offset = circ * ((30 - sec) / 30);
+  return (
+    <div className="fall-stage">
+      <div className="alert"><Icon name="person-standing" size={44} color="oklch(98% 0.01 26)" /></div>
+      <h2>Fall detected</h2><p>We think you may have fallen. Tap "I'm OK" to cancel.</p>
+      <div className="countdown"><svg width="168" height="168" viewBox="0 0 168 168"><circle cx="84" cy="84" r="74" fill="none" stroke="oklch(100% 0 0 / .16)" strokeWidth="10" /><circle cx="84" cy="84" r="74" fill="none" stroke="oklch(98% 0.01 26)" strokeWidth="10" strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={offset} style={{ transition: 'stroke-dashoffset 1s linear' }} /></svg><div className="num">{sec}</div></div>
+      <div className="stack" style={{ width: '100%' }}>
+        <button className="btn" style={{ background: 'oklch(98% 0.01 26)', color: 'var(--danger)' }} onClick={onCancel}><Icon name="check" size={20} /> I'm OK, cancel</button>
+        <button className="btn" style={{ background: 'oklch(100% 0 0 / .16)', color: 'oklch(98% 0.01 26)', boxShadow: 'inset 0 0 0 2px oklch(100% 0 0 / .2)' }} onClick={onSos}><Icon name="phone-call" size={20} /> Call for help now</button>
+      </div>
+    </div>
+  );
+}
+
+function SosSent({ onBack }) {
+  const steps = [{ s: 'done', icon: 'check', t: 'Location captured', d: 'GPS lock, accuracy 4m' }, { s: 'done', icon: 'message-circle', t: 'WhatsApp alert sent', d: 'Rohan received the alert' }, { s: 'active', icon: 'phone-call', t: 'Calling Rohan', d: 'Escalates to Dr. Mehta next' }, { s: 'pending', icon: 'siren', t: 'Escalate to emergency services', d: 'If no contact answers in 2 min' }];
+  const dotBg = { done: 'var(--ok)', active: 'var(--brand-2)', pending: 'var(--surface-2)' };
+  const dotColor = { done: 'white', active: 'white', pending: 'var(--ink-faint)' };
+  return (
+    <div className="screen-anim">
+      <TopBar title="" onBack={onBack} eyebrow="Emergency active" cls="danger" />
+      <div className="hero" style={{ background: 'linear-gradient(145deg,var(--ok),oklch(52% 0.1 164))' }}><span className="pill"><Icon name="shield-check" size={14} /> alert sent</span><h3>Help is on the way</h3><p>Contacts have your location and are being called now.</p></div>
+      <div className="stack">{steps.map((s, i) => (<div key={i} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}><div style={{ width: 30, height: 30, borderRadius: '50%', display: 'grid', placeItems: 'center', flexShrink: 0, background: dotBg[s.s] }}><Icon name={s.icon} size={16} color={dotColor[s.s]} /></div><div><div style={{ fontWeight: 800 }}>{s.t}</div><div style={{ fontSize: '.86rem', color: 'var(--ink-soft)', fontWeight: 600, marginTop: 2 }}>{s.d}</div></div></div>))}</div>
+      <button className="btn secondary" style={{ marginTop: 16 }} onClick={onBack}><Icon name="x" size={20} /> I'm safe, stand down</button>
+    </div>
+  );
+}
+
+function HealthTrack() {
+  return (
+    <div className="screen-anim">
+      <div style={{ marginTop: 12 }} className="eyebrow">Health tracking</div><h2 className="title">Vitals</h2>
+      <p className="lead">Daily, weekly, and monthly trends across six metrics.</p>
+      <div className="stat-grid">{VITALS.map(v => (<div key={v.k} className="stat"><div className="top"><div className="ic" style={{ background: `color-mix(in oklch, ${v.color} 14%, var(--surface-2))` }}><Icon name={v.icon} size={20} color={v.color} /></div><span className={"trend " + v.trend}>{v.trendTxt}</span></div><div className="val">{v.val}<small>{v.unit}</small></div><div className="lbl">{v.lbl}</div><Sparkline pts={v.spark} color={v.color} /></div>))}</div>
+      <div className="banner warn"><Icon name="info" size={20} color="var(--warn)" /><p>Tracking only, not diagnosis. Share trends with your doctor.</p></div>
+      <button className="btn"><Icon name="plus" size={20} /> Log a reading</button>
+    </div>
+  );
+}
+
+function Accessibility({ dark, large, toggleDark, toggleLarge }) {
+  const [lang, setLang] = useState('Tamil');
+  const langs = [{ n: 'அ', e: 'Tamil', s: 'தமிழ்' }, { n: 'अ', e: 'Hindi', s: 'हिन्दी' }, { n: 'অ', e: 'Bengali', s: 'বাংলা' }, { n: 'అ', e: 'Telugu', s: 'తెలుగు' }, { n: 'A', e: 'English', s: 'English' }];
+  return (
+    <div className="screen-anim">
+      <div style={{ marginTop: 12 }} className="eyebrow">Accessibility</div><h2 className="title">Make it yours</h2>
+      <p className="lead">Built for older eyes, many languages, and spoken reminders.</p>
+      <div className="banner"><Icon name="mic" size={20} color="var(--brand)" /><p><b>Voice reminders on.</b> "Anita, time for your 2pm blood pressure tablet."</p></div>
+      <div className="section-title"><h3>Display</h3><div className="line" /></div>
+      <div className="card"><div className="icon"><Icon name="type" size={22} /></div><div className="meta"><div className="t">Large text</div><div className="s">Bigger type across the app</div></div><div className={"toggle" + (large ? " on" : "")} onClick={toggleLarge} /></div>
+      <div className="card"><div className="icon"><Icon name="moon" size={22} /></div><div className="meta"><div className="t">Dark mode</div><div className="s">Softer at night</div></div><div className={"toggle" + (dark ? " on" : "")} onClick={toggleDark} /></div>
+      <div className="section-title"><h3>Language</h3><div className="line" /></div>
+      <div className="stack">{langs.map(l => (<div key={l.e} className={"card tap" + (lang === l.e ? "" : "")} onClick={() => setLang(l.e)} style={lang === l.e ? { borderColor: 'var(--brand)', background: 'var(--brand-tint)' } : {}}><div style={{ width: 44, fontFamily: 'Fraunces', fontSize: '1.3rem', fontWeight: 700, textAlign: 'center' }}>{l.n}</div><div className="meta"><div className="t">{l.e}</div><div className="s">{l.s}</div></div>{lang === l.e && <Icon name="check-circle-2" size={22} color="var(--brand)" />}</div>))}</div>
+    </div>
+  );
+}
+
+function Profile({ user, meds, dark, large, toggleDark, toggleLarge, nav, onSignOut }) {
+  const items = [
+    { s: 'health-track', icon: 'heart-pulse', cls: '', t: 'Health tracking', d: 'Vitals, trends, charts' },
+    { s: 'accessibility', icon: 'languages', cls: '', t: 'Accessibility', d: 'Language, voice, large text' },
+    { s: 'safety', icon: 'shield-alert', cls: 'danger', t: 'Safety center', d: 'Fall detection, SOS, contacts' },
+    { s: 'ai', icon: 'brain', cls: 'ai', t: 'Health AI', d: 'Reports, interactions, body map' }
+  ];
+  return (
+    <div className="screen-anim">
+      <div style={{ marginTop: 12 }} className="eyebrow">Profile</div>
+      <div className="profile-head"><div className="avatar">{user[0].toUpperCase()}</div><div><h2 className="name">{user}</h2><div className="meta">Patient · {meds.length} medicines</div></div></div>
+      <div className="stack" style={{ marginTop: 14 }}>{items.map(it => (<button key={it.s} className="card tap" onClick={() => nav(it.s)}><div className={"icon " + it.cls}><Icon name={it.icon} size={24} /></div><div className="meta"><div className="t">{it.t}</div><div className="s">{it.d}</div></div><Icon name="chevron-right" size={18} color="var(--ink-faint)" /></button>))}
+        <div className="card tap" onClick={toggleDark}><div className="icon"><Icon name="moon" size={22} /></div><div className="meta"><div className="t">Dark mode</div><div className="s">Toggle theme</div></div><div className={"toggle" + (dark ? " on" : "")} /></div>
+        <div className="card tap" onClick={toggleLarge}><div className="icon"><Icon name="type" size={22} /></div><div className="meta"><div className="t">Large text</div><div className="s">Bigger everywhere</div></div><div className={"toggle" + (large ? " on" : "")} /></div>
+      </div>
+      <button className="btn secondary" style={{ marginTop: 16 }} onClick={onSignOut}><Icon name="log-out" size={20} /> Sign out</button>
+    </div>
+  );
+}
+
+function CaregiverDash() {
+  const meds = [{ n: 'Metformin 500mg', d: '8:00 AM', st: 'ok' }, { n: 'Amlodipine 5mg', d: '8:00 AM', st: 'ok' }, { n: 'Atorvastatin 10mg', d: '9:00 PM', st: 'miss' }];
+  return (
+    <div className="screen-anim">
+      <div style={{ margin: '12px 0 14px' }}><span className="eyebrow care">Caregiver</span><h2 className="title">Your patient</h2></div>
+      <div className="hero safety"><span className="pill"><Icon name="heart-handshake" size={14} /> caregiver view</span><h3>Ravi Mehra today</h3><p>2 of 3 doses confirmed. WhatsApp alerts fire after 30 min.</p></div>
+      <div className="banner warn"><Icon name="alert-triangle" size={20} color="var(--warn)" /><p><b>Atorvastatin was missed.</b> You were alerted on WhatsApp.</p></div>
+      <div className="stack">{meds.map((m, i) => (<div key={i} className="card"><div className="icon care"><Icon name="pill" size={24} /></div><div className="meta"><div className="t">{m.n}</div><div className="s">{m.d}</div></div><span className={"pill-tag " + (m.st === 'ok' ? 'ok' : 'warn')}>{m.st === 'ok' ? 'taken' : 'missed'}</span></div>))}</div>
+    </div>
+  );
+}
+
+// ---- App shell ----
+function App() {
+  const [role, setRole] = useState(null);
+  const [screen, setScreen] = useState('role');
+  const [user, setUser] = useState('Ravi Mehra');
+  const [meds, setMeds] = useState([]);
+  const [editingId, setEditingId] = useState(null);
+  const [dark, setDark] = useState(false);
+  const [large, setLarge] = useState(false);
+  const [reportAnalyzed, setReportAnalyzed] = useState(false);
+  const [selectedOrgan, setSelectedOrgan] = useState('pancreas');
+  const [bodyView, setBodyView] = useState('front');
+  const [bodyAngle, setBodyAngle] = useState(0);
+  const [toast, setToast] = useState('');
+  const toastTimer = useRef(null);
+
+  const say = useCallback((msg) => { setToast(msg); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(''), 2200); }, []);
+  const nav = useCallback((s) => setScreen(s), []);
+
+  useEffect(() => { document.documentElement.style.setProperty('--fs-scale', large ? '1.1' : '1'); }, [large]);
+
+  const addMed = () => { setEditingId(null); nav('add-med'); };
+  const editMed = (id) => { setEditingId(id); nav('add-med'); };
+  const saveMed = ({ name, dose, stock, chip }) => {
+    if (!name.trim()) return say('Enter a medicine name');
+    if (!chip) return say('Pick when you take it');
+    const parsed = stock === '' ? null : parseInt(stock, 10);
+    if (editingId) {
+      setMeds(ms => ms.map(m => m.id === editingId ? { ...m, name, dose: dose || '1 dose', time: chip.time, rawClock: chip.clock, clock: fmtClock(chip.clock), stock: parsed } : m));
+      say('Medicine updated');
+    } else {
+      setMeds(ms => [...ms, { id: Date.now(), name, dose: dose || '1 dose', time: chip.time, rawClock: chip.clock, clock: fmtClock(chip.clock), stock: parsed, taken: false }]);
+      say(`${name} added`);
+    }
+    nav('home');
+  };
+  const takeMed = (id) => { setMeds(ms => ms.map(m => m.id === id ? { ...m, taken: true, stock: m.stock > 0 ? m.stock - 1 : m.stock } : m)); say('Marked as taken'); };
+  const signOut = () => { setRole(null); setMeds([]); setDark(false); setLarge(false); setReportAnalyzed(false); nav('role'); };
+  const editing = editingId ? meds.find(m => m.id === editingId) : null;
+
+  const patientTab = { home: 'home', 'add-med': 'home', ai: 'ai', 'ai-report': 'ai', 'ai-interactions': 'ai', 'ai-assistant': 'ai', 'body-viz': 'ai', 'health-track': 'profile', accessibility: 'profile', safety: 'profile', 'fall-alert': 'profile', 'sos-sent': 'profile', profile: 'profile' };
+
+  let body;
+  if (screen === 'role') body = <RolePick onPick={(r) => { setRole(r); nav(r === 'patient' ? 'home' : 'caregiver-dash'); }} />;
+  else if (screen === 'home') body = <Home meds={meds} user={user} onAdd={addMed} onTake={takeMed} onEdit={editMed} reportAnalyzed={reportAnalyzed} />;
+  else if (screen === 'add-med') body = <AddMed editing={editing} onSave={saveMed} onBack={() => nav('home')} />;
+  else if (screen === 'ai') body = <AiHub nav={nav} medCount={meds.length} />;
+  else if (screen === 'ai-report') body = <AiReport analyzed={reportAnalyzed} onAnalyze={() => { setReportAnalyzed(true); setSelectedOrgan('pancreas'); }} onReset={() => setReportAnalyzed(false)} nav={nav} onBack={() => nav('ai')} />;
+  else if (screen === 'ai-interactions') body = <AiInteractions meds={meds} onBack={() => nav('ai')} />;
+  else if (screen === 'ai-assistant') body = <AiAssistant onBack={() => nav('ai')} />;
+  else if (screen === 'body-viz') body = <BodyViz analyzed={reportAnalyzed} selectedOrgan={selectedOrgan} setOrgan={setSelectedOrgan} view={bodyView} setView={setBodyView} angle={bodyAngle} setAngle={setBodyAngle} nav={nav} onBack={() => nav('ai')} />;
+  else if (screen === 'safety') body = <Safety nav={nav} />;
+  else if (screen === 'fall-alert') body = <FallAlert onCancel={() => nav('safety')} onSos={() => nav('sos-sent')} />;
+  else if (screen === 'sos-sent') body = <SosSent onBack={() => nav('safety')} />;
+  else if (screen === 'health-track') body = <HealthTrack />;
+  else if (screen === 'accessibility') body = <Accessibility dark={dark} large={large} toggleDark={() => setDark(d => !d)} toggleLarge={() => setLarge(l => !l)} />;
+  else if (screen === 'profile') body = <Profile user={user} meds={meds} dark={dark} large={large} toggleDark={() => setDark(d => !d)} toggleLarge={() => setLarge(l => !l)} nav={nav} onSignOut={signOut} />;
+  else if (screen === 'caregiver-dash') body = <CaregiverDash />;
+
+  const showPatientNav = role === 'patient' && screen !== 'fall-alert';
+  const patientNav = [{ s: 'home', icon: 'house', l: 'Today' }, { s: 'ai', icon: 'brain', l: 'AI' }, { s: 'safety', icon: 'shield', l: 'Safety' }, { s: 'health-track', icon: 'heart-pulse', l: 'Health' }, { s: 'profile', icon: 'user', l: 'Profile' }];
+
+  return (
+    <div className={"phone" + (dark ? " dark" : "")}>
+      <div className="notch" />
+      <div className="statusbar"><span>{new Date().getHours()}:{String(new Date().getMinutes()).padStart(2, '0')}</span><span className="dots"><Icon name="signal" size={15} /><Icon name="wifi" size={15} /><Icon name="battery-full" size={18} /></span></div>
+      <div className="scroll">{body}</div>
+      <Toast msg={toast} />
+      {showPatientNav && <nav className="nav">{patientNav.map(n => (<button key={n.s} className={patientTab[screen] === n.s ? 'on' : ''} onClick={() => nav(n.s)}><Icon name={n.icon} size={22} color={patientTab[screen] === n.s ? 'var(--brand)' : 'var(--ink-faint)'} />{n.l}</button>))}</nav>}
+      {role === 'caregiver' && <nav className="nav" style={{ gridTemplateColumns: '1fr 1fr' }}><button className="on"><Icon name="layout-dashboard" size={22} color="var(--brand)" />Patients</button><button onClick={signOut}><Icon name="log-out" size={22} />Sign out</button></nav>}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
